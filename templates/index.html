@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}ElevateU AI | Discover Your Potential. Elevate Your Future.{% endblock %}
+
+{% block content %}
+
+<!-- HERO: project name, tagline and the two main buttons -->
+<section class="hero">
+  <div class="container text-center">
+    <p class="hero-badge">AI-powered career guidance for engineering students</p>
+    <h1 class="hero-title">ElevateU <span class="brand-ai">AI</span></h1>
+    <p class="hero-tagline">Discover Your Potential. Elevate Your Future.</p>
+    <p class="hero-text">
+      Take the assessment, get personalised career recommendations, close your
+      skill gaps and track your progress, semester by semester.
+    </p>
+    <div class="d-flex justify-content-center gap-3 flex-wrap">
+      <a href="{{ url_for('register') }}" class="btn btn-warning btn-lg fw-semibold px-4">
+        Get Started: Register
+      </a>
+      <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg px-4">Login</a>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES: one card for each item in the FEATURES list from app.py -->
+<section id="features" class="py-5">
+  <div class="container py-3">
+    <h2 class="section-title text-center">Everything you need to plan your career</h2>
+    <p class="text-center text-muted mb-5">
+      One platform, from first-year confusion to placement-ready.
+    </p>
+    <div class="row g-4">
+      {% for feature in features %}
+      <div class="col-12 col-md-6 col-lg-4">
+        <div class="card feature-card h-100">
+          <div class="card-body">
+            <div class="feature-icon"><i class="bi {{ feature.icon }}"></i></div>
+            <h3 class="h5 card-title">{{ feature.title }}</h3>
+            <p class="card-text text-muted">{{ feature.text }}</p>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS: one column for each item in the STEPS list -->
+<section id="how-it-works" class="how-section py-5">
+  <div class="container py-3">
+    <h2 class="section-title text-center mb-5">How it works</h2>
+    <div class="row g-4 text-center">
+      {% for step in steps %}
+      <div class="col-12 col-md-6 col-lg-3">
+        <div class="step-circle">{{ loop.index }}</div>
+        <h3 class="h5">{{ step.title }}</h3>
+        <p class="text-muted">{{ step.text }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CALL TO ACTION -->
+<section class="cta-band text-center py-5">
+  <div class="container py-3">
+    <h2 class="fw-bold">Ready to elevate your future?</h2>
+    <p class="mb-4">Create your free student account in a minute.</p>
+    <a href="{{ url_for('register') }}" class="btn btn-warning btn-lg fw-semibold px-4">
+      Register now
+    </a>
+  </div>
+</section>
+
+{% endblock %}

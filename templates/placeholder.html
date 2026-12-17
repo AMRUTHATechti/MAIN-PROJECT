@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} | ElevateU AI{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container text-center py-5">
+    <h1 class="section-title">{{ title }}</h1>
+    <p class="lead text-muted">{{ message }}</p>
+    <a href="{{ url_for('home') }}" class="btn btn-primary mt-3">Back to Home</a>
+  </div>
+</section>
+{% endblock %}
