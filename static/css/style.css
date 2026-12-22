@@ -70,3 +70,11 @@ body {
 .cta-band { background: var(--indigo); color: #ffffff; }
 
 .footer-elevate { background-color: var(--indigo-dark); color: #e5e7eb; }
+
+.question-card {
+  border: 0;
+  border-radius: 14px;
+  box-shadow: 0 2px 12px rgba(55, 48, 163, 0.08);
+}
+.progress { height: 12px; }
+.progress-bar { background-color: var(--indigo); }
