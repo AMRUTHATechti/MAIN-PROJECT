@@ -1,4 +1,5 @@
-from flask import Flask, render_template
+from flask import Flask, render_template, request
+from ml.assessment_scoring import load_questions, score_assessment
 
 app = Flask(__name__)
 
@@ -20,7 +21,7 @@ FEATURES = [
 
 # The steps shown in the "How it works" section.
 STEPS = [
-    {"title": "Register", "text": "Create your account and build your profile."},
+    {"title": "Register", "text": "Create your free account and build your student profile."},
     {"title": "Assess", "text": "Take the aptitude, personality and interest assessment."},
     {"title": "Get Your Roadmap", "text": "Receive personalised career recommendations."},
     {"title": "Grow", "text": "Close skill gaps, track progress and ask the AI assistant."},
@@ -43,6 +44,13 @@ def register():
     return render_template("placeholder.html", title="Register",
                            message="The registration form will be built on Day 8.")
 
+@app.route("/assessment", methods=["GET", "POST"])
+def assessment():
+    questions = load_questions()
+    if request.method == "POST":
+        result = score_assessment(questions, request.form)
+        return render_template("assessment_result.html", result=result)
+    return render_template("assessment.html", questions=questions)
 
 if __name__ == "__main__":
     app.run(debug=True)

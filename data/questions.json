@@ -1,0 +1,80 @@
+{
+  "scale": ["Strongly disagree", "Disagree", "Neutral", "Agree", "Strongly agree"],
+
+  "labels": {
+    "logical": "Logical reasoning",
+    "numerical": "Numerical ability",
+    "verbal": "Verbal ability",
+    "analytical": "Analytical thinking",
+    "creative": "Creativity",
+    "teamwork": "Communication and teamwork",
+    "discipline": "Discipline and planning",
+    "software": "Software Development",
+    "ai": "Artificial Intelligence",
+    "data": "Data Science",
+    "cyber": "Cybersecurity",
+    "core": "Core Engineering",
+    "govt": "Government Jobs",
+    "research": "Research and Higher Studies",
+    "entrepreneur": "Entrepreneurship"
+  },
+
+  "aptitude": [
+    {"id": "A1", "category": "logical",
+     "text": "What comes next in the series? 2, 6, 12, 20, 30, ?",
+     "options": ["40", "42", "44", "36"], "answer": 1},
+    {"id": "A2", "category": "logical",
+     "text": "All engineers are problem solvers. Riya is an engineer. Which statement must be true?",
+     "options": ["Riya is a problem solver.", "All problem solvers are engineers.",
+                 "Riya is not a problem solver.", "Some engineers are not problem solvers."],
+     "answer": 0},
+    {"id": "A3", "category": "logical",
+     "text": "If CAT is written as DBU, how is DOG written in the same code?",
+     "options": ["DPH", "EOH", "EPH", "FPI"], "answer": 2},
+    {"id": "A4", "category": "numerical",
+     "text": "A laptop costs Rs. 40,000. After a 15% discount, what is its price?",
+     "options": ["Rs. 36,000", "Rs. 34,000", "Rs. 32,500", "Rs. 6,000"], "answer": 1},
+    {"id": "A5", "category": "numerical",
+     "text": "4 students finish a project in 6 days. Working at the same speed, how many days would 3 students need?",
+     "options": ["7 days", "9 days", "8 days", "4.5 days"], "answer": 2},
+    {"id": "A6", "category": "numerical",
+     "text": "What is 25% of 240 plus 10% of 150?",
+     "options": ["65", "70", "85", "75"], "answer": 3},
+    {"id": "A7", "category": "verbal",
+     "text": "Choose the word closest in meaning to RELIABLE.",
+     "options": ["Careless", "Temporary", "Dependable", "Fragile"], "answer": 2},
+    {"id": "A8", "category": "verbal",
+     "text": "Choose the word opposite in meaning to EXPAND.",
+     "options": ["Increase", "Shrink", "Stretch", "Spread"], "answer": 1}
+  ],
+
+  "personality": [
+    {"id": "P1", "trait": "analytical", "text": "I enjoy breaking a big problem into smaller steps."},
+    {"id": "P2", "trait": "analytical", "text": "I like finding out why something works the way it does."},
+    {"id": "P3", "trait": "creative", "text": "I often come up with new ways of doing things."},
+    {"id": "P4", "trait": "creative", "text": "I enjoy designing something nobody has made before."},
+    {"id": "P5", "trait": "teamwork", "text": "I am comfortable explaining my ideas to other people."},
+    {"id": "P6", "trait": "teamwork", "text": "I do my best work when I am part of a team."},
+    {"id": "P7", "trait": "discipline", "text": "I usually finish my tasks before the deadline."},
+    {"id": "P8", "trait": "discipline", "text": "I like to plan my work before I start."}
+  ],
+
+  "interest": [
+    {"id": "I1", "domain": "software", "text": "I would enjoy building websites or mobile apps."},
+    {"id": "I2", "domain": "software", "text": "I like writing code to solve everyday problems."},
+    {"id": "I3", "domain": "ai", "text": "I am curious about how machines can learn from data."},
+    {"id": "I4", "domain": "ai", "text": "I would enjoy building chatbots or image-recognition systems."},
+    {"id": "I5", "domain": "data", "text": "I enjoy finding patterns and trends in numbers."},
+    {"id": "I6", "domain": "data", "text": "I like turning raw data into charts and clear insights."},
+    {"id": "I7", "domain": "cyber", "text": "I am curious about how systems get hacked and how to stop it."},
+    {"id": "I8", "domain": "cyber", "text": "I would enjoy protecting networks and data from attacks."},
+    {"id": "I9", "domain": "core", "text": "I enjoy working with electronics, machines or hardware."},
+    {"id": "I10", "domain": "core", "text": "I like understanding how circuits, engines or other real systems work."},
+    {"id": "I11", "domain": "govt", "text": "I would like a stable career serving the public or the country."},
+    {"id": "I12", "domain": "govt", "text": "I am willing to prepare for competitive exams for a government job."},
+    {"id": "I13", "domain": "research", "text": "I enjoy reading research papers and learning deep theory."},
+    {"id": "I14", "domain": "research", "text": "I am interested in doing a Master's degree or a PhD."},
+    {"id": "I15", "domain": "entrepreneur", "text": "I would like to start my own company one day."},
+    {"id": "I16", "domain": "entrepreneur", "text": "I enjoy taking the initiative and taking calculated risks."}
+  ]
+}
