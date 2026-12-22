@@ -20,7 +20,7 @@ FEATURES = [
 
 # The steps shown in the "How it works" section.
 STEPS = [
-    {"title": "Register", "text": "Create your account and build your profile."},
+    {"title": "Register", "text": "Create your free account and build your student profile."},
     {"title": "Assess", "text": "Take the aptitude, personality and interest assessment."},
     {"title": "Get Your Roadmap", "text": "Receive personalised career recommendations."},
     {"title": "Grow", "text": "Close skill gaps, track progress and ask the AI assistant."},
