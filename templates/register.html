@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Register | ElevateU AI{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container" style="max-width: 820px;">
+    <div class="card auth-card">
+      <div class="card-body p-4 p-md-5">
+        <h1 class="section-title text-center mb-1">Create your account</h1>
+        <p class="text-center text-muted mb-4">
+          Tell us a little about yourself. After registering you will take the assessment.
+        </p>
+
+        <form method="post" action="{{ url_for('register') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <h2 class="h5 mb-3">Account</h2>
+          <div class="row g-3 mb-4">
+            <div class="col-12">
+              <label for="full_name" class="form-label">Full name</label>
+              <input type="text" class="form-control" id="full_name" name="full_name"
+                     maxlength="100" value="{{ form.get('full_name', '') }}" required>
+            </div>
+            <div class="col-12">
+              <label for="email" class="form-label">Email</label>
+              <input type="email" class="form-control" id="email" name="email"
+                     maxlength="120" value="{{ form.get('email', '') }}" required>
+            </div>
+            <div class="col-md-6">
+              <label for="password" class="form-label">Password (at least 8 characters)</label>
+              <input type="password" class="form-control" id="password" name="password"
+                     minlength="8" maxlength="128" autocomplete="new-password" required>
+            </div>
+            <div class="col-md-6">
+              <label for="confirm_password" class="form-label">Confirm password</label>
+              <input type="password" class="form-control" id="confirm_password"
+                     name="confirm_password" minlength="8" maxlength="128"
+                     autocomplete="new-password" required>
+            </div>
+          </div>
+
+          <h2 class="h5 mb-3">Personal details</h2>
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <label for="date_of_birth" class="form-label">Date of birth (optional)</label>
+              <input type="date" class="form-control" id="date_of_birth" name="date_of_birth"
+                     max="{{ today }}" value="{{ form.get('date_of_birth', '') }}">
+            </div>
+            <div class="col-md-4">
+              <label for="gender" class="form-label">Gender (optional)</label>
+              <select class="form-select" id="gender" name="gender">
+                <option value="">Prefer not to choose</option>
+                {% for g_option in genders %}
+                <option value="{{ g_option }}"
+                        {% if form.get('gender') == g_option %}selected{% endif %}>{{ g_option }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label for="phone" class="form-label">Phone (optional)</label>
+              <input type="tel" class="form-control" id="phone" name="phone" maxlength="20"
+                     value="{{ form.get('phone', '') }}">
+            </div>
+          </div>
+
+          <h2 class="h5 mb-3">Academic background</h2>
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <label for="tenth_percent" class="form-label">10th percentage</label>
+              <input type="number" class="form-control" id="tenth_percent" name="tenth_percent"
+                     min="0" max="100" step="0.01" value="{{ form.get('tenth_percent', '') }}" required>
+            </div>
+            <div class="col-md-4">
+              <label for="twelfth_percent" class="form-label">12th percentage</label>
+              <input type="number" class="form-control" id="twelfth_percent" name="twelfth_percent"
+                     min="0" max="100" step="0.01" value="{{ form.get('twelfth_percent', '') }}" required>
+            </div>
+            <div class="col-md-4">
+              <label for="twelfth_board" class="form-label">12th board</label>
+              <select class="form-select" id="twelfth_board" name="twelfth_board" required>
+                <option value="" disabled {% if not form.get('twelfth_board') %}selected{% endif %}>Choose</option>
+                {% for board in boards %}
+                <option value="{{ board }}"
+                        {% if form.get('twelfth_board') == board %}selected{% endif %}>{{ board }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <h2 class="h5 mb-3">Your department</h2>
+          <div class="row g-3 mb-4">
+            <div class="col-md-8">
+              <label for="department" class="form-label">Department</label>
+              <select class="form-select" id="department" name="department" required>
+                <option value="" disabled {% if not form.get('department') %}selected{% endif %}>Choose your department</option>
+                {% for key, branch in branches.items() %}
+                <option value="{{ key }}"
+                        {% if form.get('department') == key %}selected{% endif %}>{{ branch.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4">
+              {% set chosen_year = form.get('year_of_study', '1') %}
+              <label for="year_of_study" class="form-label">Year of study</label>
+              <select class="form-select" id="year_of_study" name="year_of_study" required>
+                {% for year in [1, 2, 3, 4] %}
+                <option value="{{ year }}"
+                        {% if chosen_year == year|string %}selected{% endif %}>Year {{ year }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="d-grid">
+            <button type="submit" class="btn btn-warning btn-lg fw-semibold">Register and start assessment</button>
+          </div>
+        </form>
+
+        <p class="text-center text-muted mt-4 mb-0">
+          Already registered? <a href="{{ url_for('login') }}">Log in</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

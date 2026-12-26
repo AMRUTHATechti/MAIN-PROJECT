@@ -10,6 +10,13 @@ def load_questions():
     with open(DATA_FILE, encoding="utf-8") as f:
         return json.load(f)
 
+def questions_for_branch(bank, branch_key):
+    """Pick the question set for one branch: the shared career interests
+    plus the interests of that branch."""
+    branch = bank["branches"][branch_key]
+    wanted = bank["shared_domains"] + branch["domains"]
+    interest = [q for q in bank["interest"] if q["domain"] in wanted]
+    return {**bank, "interest": interest}      # a copy of the bank with fewer interest questions
 
 def to_int(value, default):
     """Turn text like "3" into the number 3. Use the default if that is impossible."""
@@ -34,7 +41,7 @@ def likert_percent(questions, group_key, form):
 
 def as_rows(scores, labels, biggest_first=False):
     """Turn {"logical": 67} into [{"label": "Logical reasoning", "value": 67}]."""
-    rows = [{"label": labels[key], "value": value} for key, value in scores.items()]
+    rows = [{"key": key, "label": labels[key], "value": value} for key, value in scores.items()]
     if biggest_first:
         rows.sort(key=lambda row: row["value"], reverse=True)
     return rows

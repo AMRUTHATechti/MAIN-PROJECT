@@ -26,6 +26,9 @@
 <section class="py-5">
   <div class="container" style="max-width: 860px;">
     <h1 class="section-title text-center">Aptitude, Personality and Interest Assessment</h1>
+            <p class="text-center">
+      <span class="badge text-bg-primary">{{ branch.name }}</span>
+    </p>
     <p class="text-center text-muted mb-4">
       {{ total }} short questions, about 10 minutes. There are no right or wrong answers in
       Parts 2 and 3, so answer honestly. This is a self-reflection questionnaire, not a
@@ -43,7 +46,7 @@
     </div>
 
     <form method="post" action="{{ url_for('assessment') }}" id="assessment-form">
-
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <h2 class="h4 mt-4 mb-3">Part 1: Aptitude</h2>
       {% for q in questions.aptitude %}
       <div class="card question-card mb-3">
