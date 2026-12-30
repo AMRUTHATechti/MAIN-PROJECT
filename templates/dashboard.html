@@ -2,21 +2,15 @@
 
 {% block title %}Dashboard | ElevateU AI{% endblock %}
 
-{% macro bar(label, value) %}
-<div class="mb-3">
-  <div class="d-flex justify-content-between">
-    <span>{{ label }}</span><span class="fw-semibold">{{ value }}%</span>
-  </div>
-  <div class="progress" role="progressbar" aria-valuenow="{{ value }}"
-       aria-valuemin="0" aria-valuemax="100">
-    <div class="progress-bar" style="width: {{ value }}%"></div>
-  </div>
-</div>
-{% endmacro %}
+{# The Bootstrap colour used for each type of activity #}
+{% set badge_colour = {"course": "primary", "certification": "success", "project": "warning",
+                       "workshop": "info", "hackathon": "danger", "competition": "danger",
+                       "internship": "dark", "club": "secondary", "skill": "secondary",
+                       "exam": "dark"} %}
 
 {% block content %}
 <section class="py-5">
-  <div class="container" style="max-width: 900px;">
+  <div class="container" style="max-width: 1000px;">
     <h1 class="section-title mb-1">Hello, {{ current_user.first_name }}</h1>
     <p class="text-muted mb-4">{{ department_name }} | Year {{ current_user.year_of_study }}</p>
 
@@ -25,7 +19,8 @@
       <div class="card-body text-center py-5">
         <h2 class="h4">Take your assessment</h2>
         <p class="text-muted">
-          It takes about 10 minutes and shows your strengths and career interests.
+          It takes about 10 minutes and shows your strengths, your career interests and
+          a 4-year plan for you.
         </p>
         <a href="{{ url_for('assessment') }}" class="btn btn-warning btn-lg fw-semibold">
           Start assessment
@@ -33,46 +28,202 @@
       </div>
     </div>
 
+    {% elif not analysis %}
+    <div class="alert alert-warning">
+      Your last assessment cannot be analysed (it was saved by an older version of the app).
+      Please take it again.
+    </div>
+    <a href="{{ url_for('assessment') }}" class="btn btn-warning">Retake assessment</a>
+
     {% else %}
-    <p class="text-muted">Latest assessment: {{ latest.taken_at.strftime('%d %b %Y') }}</p>
+    <p class="text-muted">
+      Latest assessment: {{ latest.taken_at.strftime('%d %b %Y') }} |
+      Overall aptitude: <strong>{{ latest.result.aptitude_overall }}%</strong>
+    </p>
 
-    <div class="card question-card mb-4">
-      <div class="card-body">
-        <h2 class="h5 mb-3">Your top career interests</h2>
-        <ol class="mb-0">
-          {% for item in latest.result.interests[:3] %}
-          <li class="fs-5">{{ item.label }} <span class="text-muted">({{ item.value }}%)</span></li>
-          {% endfor %}
-        </ol>
-      </div>
+    {% if analysis.flat %}
+    <div class="alert alert-warning">
+      Your interest scores are all very close to each other, for example because you chose
+      similar answers for most statements. The ranking below may not be very meaningful.
+      Consider retaking the assessment and thinking about which topics attract you
+      <strong>more</strong> than others.
     </div>
+    {% endif %}
 
-    <div class="row g-4">
-      <div class="col-md-6">
+    <!-- 1. CHARTS: filled by JavaScript from /api/assessment-data -->
+    <div class="row g-4 mb-5">
+      <div class="col-lg-6">
         <div class="card question-card h-100"><div class="card-body">
-          <h2 class="h5 mb-1">Aptitude</h2>
-          <p class="text-muted">Overall: <strong>{{ latest.result.aptitude_overall }}%</strong></p>
-          {% for item in latest.result.aptitude %}{{ bar(item.label, item.value) }}{% endfor %}
+          <h2 class="h5 mb-3">Your career interests</h2>
+          <div class="chart-box"><canvas id="interestChart"></canvas></div>
         </div></div>
       </div>
-      <div class="col-md-6">
+      <div class="col-lg-6">
         <div class="card question-card h-100"><div class="card-body">
-          <h2 class="h5 mb-3">Personality</h2>
-          {% for item in latest.result.personality %}{{ bar(item.label, item.value) }}{% endfor %}
-        </div></div>
-      </div>
-      <div class="col-12">
-        <div class="card question-card"><div class="card-body">
-          <h2 class="h5 mb-3">Career interests in your department</h2>
-          {% for item in latest.result.interests %}{{ bar(item.label, item.value) }}{% endfor %}
+          <h2 class="h5 mb-3">Your strengths</h2>
+          <div class="chart-box"><canvas id="strengthChart"></canvas></div>
         </div></div>
       </div>
     </div>
+    <div id="chart-error" class="alert alert-danger d-none">
+      The charts could not be loaded. Check your internet connection and refresh the page.
+    </div>
 
+    <!-- 2. BEST-FIT CAREERS -->
+    <h2 class="h4 mb-1">Your best-fit career paths</h2>
+    <p class="text-muted">
+      Match = 60% interest + 25% aptitude + 15% personality. Choose a career to see its plan.
+    </p>
+    <div class="row g-3 mb-5">
+      {% for career in analysis.top_careers %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card career-card h-100 {% if career.id == analysis.chosen.id %}selected{% endif %}">
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <h3 class="h6 mb-2">{{ loop.index }}. {{ career.title }}</h3>
+              <span class="badge text-bg-primary">{{ career.match }}%</span>
+            </div>
+            <div class="progress mb-3" role="progressbar" aria-valuenow="{{ career.match }}"
+                 aria-valuemin="0" aria-valuemax="100">
+              <div class="progress-bar" style="width: {{ career.match }}%"></div>
+            </div>
+            <p class="small text-muted mb-2">{{ career.summary }}</p>
+            {% if career.reasons %}
+            <p class="small mb-3"><strong>Why:</strong> you scored high in
+              {{ career.reasons|join(' and ') }}.</p>
+            {% endif %}
+            <div class="mt-auto">
+              {% if career.id == analysis.chosen.id %}
+              <span class="badge text-bg-success">Plan shown below</span>
+              {% else %}
+              <a href="{{ url_for('dashboard', career=career.id, _anchor='plan') }}"
+                 class="btn btn-sm btn-outline-primary">Show 4-year plan</a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- 3. THE 4-YEAR PLAN -->
+    <section id="plan">
+      <h2 class="h4 mb-1">Your 4-year plan: {{ analysis.chosen.title }}</h2>
+      <p class="text-muted">
+        Each year mixes <strong>Career</strong> items (for this career),
+        <strong>Department</strong> items (for your branch) and <strong>General</strong> items
+        (for every student). Placement training is covered in more detail in the next phase.
+      </p>
+      {% for year in analysis.plan %}
+      <div class="card year-card mb-4 {% if year.year == current_user.year_of_study %}year-current{% endif %}">
+        <div class="card-body">
+          <div class="d-flex justify-content-between flex-wrap gap-2">
+            <h3 class="h5 mb-1">{{ year.title }}</h3>
+            {% if year.year == current_user.year_of_study %}
+            <span class="badge text-bg-warning align-self-start">You are here</span>
+            {% endif %}
+          </div>
+          <p class="text-muted">{{ year.theme }}</p>
+          <ul class="list-unstyled mb-0">
+            {% for item in year.activities %}
+            <li class="plan-item">
+              <span class="badge text-bg-{{ badge_colour.get(item.type, 'secondary') }}">{{ item.type|capitalize }}</span>
+              <strong>{{ item.title }}</strong>
+              <span class="layer-tag">{{ item.layer }}</span>
+              <div class="small text-muted mt-1">{{ item.what }}</div>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+      {% endfor %}
+    </section>
+
+    <!-- 4. BEST COURSES (machine learning: TF-IDF + cosine similarity) -->
+    {% if analysis.courses %}
+    <h2 class="h4 mt-5 mb-1">Best courses for you</h2>
+    <p class="text-muted">
+      Ranked by how similar each course description is to your profile (TF-IDF and cosine
+      similarity). 100% means the closest course.
+    </p>
+    <div class="card question-card mb-4"><div class="card-body">
+      {% for course in analysis.courses %}
+      <div class="mb-3">
+        <div class="d-flex justify-content-between flex-wrap gap-2">
+          <span>
+            <span class="badge text-bg-{{ badge_colour.get(course.type, 'secondary') }}">{{ course.type|capitalize }}</span>
+            <strong>{{ course.title }}</strong>
+          </span>
+          <span class="small text-muted">
+            {% if course.year %}In your plan: Year {{ course.year }}{% else %}Extra suggestion{% endif %}
+            | relevance {{ course.relevance }}%
+          </span>
+        </div>
+        <div class="progress mt-1" role="progressbar" aria-valuenow="{{ course.relevance }}"
+             aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-bar" style="width: {{ course.relevance }}%"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div></div>
+    {% endif %}
+
+    <p class="small text-muted">
+      These are suggestions to guide your thinking, not guarantees. Check the current
+      availability, eligibility and fees of any course, exam or event before you commit.
+    </p>
     <div class="text-center mt-4">
       <a href="{{ url_for('assessment') }}" class="btn btn-primary">Retake assessment</a>
     </div>
     {% endif %}
   </div>
 </section>
+{% endblock %}
+
+{% block scripts %}
+{% if analysis %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  // Ask our own server for the numbers (a JSON API), then draw the charts.
+  fetch("{{ url_for('assessment_data') }}")
+    .then(response => {
+      if (!response.ok) { throw new Error("Request failed"); }
+      return response.json();
+    })
+    .then(data => {
+      new Chart(document.getElementById("interestChart"), {
+        type: "bar",
+        data: {
+          labels: data.interests.labels,
+          datasets: [{ label: "Interest score (%)", data: data.interests.values,
+                       backgroundColor: "#3730a3", borderRadius: 6 }]
+        },
+        options: {
+          indexAxis: "y",                       // horizontal bars
+          maintainAspectRatio: false,
+          scales: { x: { min: 0, max: 100 } },
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      new Chart(document.getElementById("strengthChart"), {
+        type: "radar",
+        data: {
+          labels: data.strengths.labels,
+          datasets: [{ label: "Score (%)", data: data.strengths.values,
+                       backgroundColor: "rgba(15, 118, 110, 0.25)",
+                       borderColor: "#0f766e", pointBackgroundColor: "#0f766e" }]
+        },
+        options: {
+          maintainAspectRatio: false,
+          scales: { r: { min: 0, max: 100, ticks: { stepSize: 25 } } },
+          plugins: { legend: { display: false } }
+        }
+      });
+    })
+    .catch(() => {
+      document.getElementById("chart-error").classList.remove("d-none");
+    });
+</script>
+{% endif %}
 {% endblock %}

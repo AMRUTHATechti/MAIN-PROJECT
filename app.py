@@ -5,11 +5,13 @@ import secrets
 from datetime import date, datetime
 from functools import wraps
 
-from flask import Flask, abort, flash, g, redirect, render_template, request, session, url_for
+from flask import (Flask, abort, flash, g, jsonify, redirect, render_template, request,
+                   session, url_for)
 from sqlalchemy.exc import IntegrityError
 
 from ml.assessment_scoring import load_questions, questions_for_branch, score_assessment
 from models import AssessmentResult, User, db
+from ml.recommender import analyse, chart_data, has_keys
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-only-change-me")
@@ -91,6 +93,8 @@ def login_required(view):
     @wraps(view)
     def wrapped(*args, **kwargs):
         if g.user is None:
+            if request.path.startswith("/api/"):     # programs expect JSON, not a login page
+                return jsonify({"error": "Please log in."}), 401
             flash("Please log in to continue.", "warning")
             return redirect(url_for("login", next=request.path))
         return view(*args, **kwargs)
@@ -239,13 +243,37 @@ def logout():
     return redirect(url_for("home"))
 
 
+def usable_assessment(user):
+    """The student's latest assessment, if it can be analysed. Assessments saved before
+    the 'key' field existed, or for an unknown department, cannot be analysed."""
+    latest = user.latest_assessment
+    if latest and has_keys(latest.result) and user.department in load_questions()["branches"]:
+        return latest
+    return None
+
+
 @app.route("/dashboard")
 @login_required
 def dashboard():
-    branches = load_questions()["branches"]
-    department_name = branches.get(g.user.department, {}).get("name", g.user.department)
-    return render_template("dashboard.html", latest=g.user.latest_assessment,
+    bank = load_questions()
+    department_name = bank["branches"].get(g.user.department, {}).get("name", g.user.department)
+    latest = g.user.latest_assessment
+    analysis = None
+    if usable_assessment(g.user):
+        analysis = analyse(latest.result, g.user.department, bank["labels"],
+                           request.args.get("career"))
+    return render_template("dashboard.html", latest=latest, analysis=analysis,
                            department_name=department_name)
+
+
+@app.route("/api/assessment-data")
+@login_required
+def assessment_data():
+    """JSON for the charts. The dashboard page asks for it with JavaScript fetch()."""
+    latest = usable_assessment(g.user)
+    if latest is None:
+        return jsonify({"error": "No assessment to show yet."}), 404
+    return jsonify(chart_data(latest.result))
 
 
 @app.route("/assessment", methods=["GET", "POST"])

@@ -85,3 +85,32 @@ body {
   border-radius: 16px;
   box-shadow: 0 6px 24px rgba(55, 48, 163, 0.12);
 }
+
+
+.chart-box { position: relative; height: 340px; }
+
+.career-card {
+  border: 2px solid transparent;
+  border-radius: 14px;
+  box-shadow: 0 2px 12px rgba(55, 48, 163, 0.08);
+}
+.career-card.selected { border-color: var(--teal); }
+
+.year-card {
+  border: 0;
+  border-left: 6px solid var(--indigo);
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(55, 48, 163, 0.08);
+}
+.year-current { border-left-color: var(--amber); }
+
+.plan-item { padding: 12px 0; border-top: 1px solid #eef0f4; }
+.plan-item:first-child { border-top: 0; }
+.layer-tag {
+  font-size: 0.7rem;
+  color: #6b7280;
+  border: 1px solid #d1d5db;
+  border-radius: 999px;
+  padding: 1px 8px;
+  margin-left: 6px;
+}
